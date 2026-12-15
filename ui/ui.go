@@ -8,7 +8,7 @@
 //	var pages embed.FS
 //
 //	site := ui.Must(ui.New(ui.Config{Base: evil.Base()}, pages, "templates/*.html"))
-//	site.Mount(mux) // serves the kit's CSS and JS under <base>/_kit/
+//	site.Mount(mux) // serves the kit's CSS and JS under <base>/_kit/ (Config.Kit)
 //	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 //		site.Render(w, r, "home", ui.Page{Path: "~/events/chess", Data: game})
 //	})
@@ -36,7 +36,7 @@ import (
 )
 
 // Version is the kit version, shown by kitdocs. Bump it with every tag.
-const Version = "0.1.0"
+const Version = "0.1.1"
 
 //go:embed templates static
 var kitFS embed.FS
@@ -49,6 +49,10 @@ type Config struct {
 	Login string // login page; default "/login" (the current page is added as ?next=)
 	Me    string // the account page the handle links to; default "/me"
 	Nav   []Link // right side of the top bar; default events and members
+
+	// Kit is where the kit's own files are served; default <Base>/_kit. Apps that share the
+	// root need one each, so their kit versions never mix: auth, next to site, uses /_kit/auth.
+	Kit string
 
 	SiteURL     string // public origin for share previews; default "https://evilclub.org"
 	Description string // share preview and search text; default the club's one-liner
@@ -110,6 +114,10 @@ type view struct {
 // go:embed leaves such files out unless the pattern says so: //go:embed all:templates
 func New(cfg Config, fsys fs.FS, glob string) (*Site, error) {
 	cfg.Base = strings.TrimSuffix(cfg.Base, "/")
+	if cfg.Kit == "" {
+		cfg.Kit = cfg.Base + "/_kit"
+	}
+	cfg.Kit = strings.TrimSuffix(cfg.Kit, "/")
 	if cfg.Name == "" {
 		cfg.Name = "evil club"
 	}

@@ -8,15 +8,15 @@ import (
 	"strings"
 )
 
-// Mount serves the kit's CSS and JS at <base>/_kit/ on mux.
-func (s *Site) Mount(mux *http.ServeMux) { mux.Handle("GET "+s.cfg.Base+"/_kit/", s.Assets()) }
+// Mount serves the kit's CSS and JS at Config.Kit (<base>/_kit/) on mux.
+func (s *Site) Mount(mux *http.ServeMux) { mux.Handle("GET "+s.cfg.Kit+"/", s.Assets()) }
 
 // Assets serves the kit's static files. A request carrying the current ?v= hash is cached for a
 // year; anything else must revalidate, so a new kit version shows up at once.
 func (s *Site) Assets() http.Handler {
-	files := http.StripPrefix(s.cfg.Base+"/_kit/", http.FileServerFS(s.static))
+	files := http.StripPrefix(s.cfg.Kit+"/", http.FileServerFS(s.static))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		name := strings.TrimPrefix(r.URL.Path, s.cfg.Base+"/_kit/")
+		name := strings.TrimPrefix(r.URL.Path, s.cfg.Kit+"/")
 		if strings.HasSuffix(name, ".webmanifest") {
 			w.Header().Set("Content-Type", "application/manifest+json")
 		}
@@ -30,7 +30,7 @@ func (s *Site) Assets() http.Handler {
 }
 
 func (s *Site) asset(name string) string {
-	return s.cfg.Base + "/_kit/" + name + "?v=" + s.version[name]
+	return s.cfg.Kit + "/" + name + "?v=" + s.version[name]
 }
 
 func (s *Site) hashAssets() error {

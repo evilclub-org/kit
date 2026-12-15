@@ -343,3 +343,23 @@ func TestSideHeadings(t *testing.T) {
 		t.Errorf("side: %s", h)
 	}
 }
+
+// Two apps at the root each serve the kit from their own path, so their versions never mix.
+func TestKitPath(t *testing.T) {
+	s := Must(New(Config{Kit: "/_kit/auth/"}, nil, ""))
+	mux := http.NewServeMux()
+	s.Mount(mux)
+
+	w := httptest.NewRecorder()
+	s.Error(w, httptest.NewRequest("GET", "/nope", nil), 404, Page{})
+	if !strings.Contains(w.Body.String(), `href="/_kit/auth/kit.css?v=`) {
+		t.Error("page doesn't link the kit at /_kit/auth/")
+	}
+	for path, code := range map[string]int{"/_kit/auth/kit.css": 200, "/_kit/kit.css": 404} {
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		if w.Code != code {
+			t.Errorf("GET %s = %d, want %d", path, w.Code, code)
+		}
+	}
+}
