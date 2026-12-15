@@ -1,0 +1,17 @@
+<div class="k-rows k-tight">
+{{- range .Space}}
+  <div class="k-row">
+    <button class="k-btn k-w8" data-copy="var({{.Var}})">{{.Var}}</button>
+    <span class="k-w8 k-dim">{{.Px}}</span>
+    <span class="k-swatch" style="width:{{.Px}};height:12px;background:#f5a885"></span>
+  </div>
+{{- end}}
+</div>
+<div class="k-tiles">
+{{- range .Shape}}
+  <div class="k-tile">
+    <span class="k-tile-label"><button class="k-btn" data-copy="var({{.Var}})">{{.Var}}</button> {{.Px}}</span>
+    {{.Use}}
+  </div>
+{{- end}}
+</div>

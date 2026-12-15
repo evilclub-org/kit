@@ -1,0 +1,10 @@
+<div class="k-tiles">
+{{- range .Swatches}}
+  <div class="k-tile">
+    <button class="k-swatch" style="background:{{.Hex}};color:{{.Ink}}" data-copy="{{.Hex}}" aria-label="copy {{.Hex}}">{{.Hex}}</button>
+    <button class="k-btn" data-copy="var({{.Var}})">{{.Var}}</button>
+    <span class="k-dim k-small">{{.Use}}</span>
+  </div>
+{{- end}}
+</div>
+<button class="k-btn" data-copy="{{.CSS}}">copy all as CSS</button>

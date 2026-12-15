@@ -1,0 +1,137 @@
+{{/* The page shell. Apps define "main", and may define "head" and "scripts". */}}
+{{define "kit/layout" -}}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#292b47">
+<title>{{.Title}}</title>
+<meta name="description" content="{{.Kit.Description}}">
+{{- if .Inline}}
+<style>{{.Inline}}</style>
+{{- else}}
+<link rel="stylesheet" href="{{asset "kit.css"}}">
+<script>document.documentElement.classList.add("k-js")</script>
+<link rel="icon" href="{{asset "img/favicon.svg"}}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{asset "img/icon-180.png"}}">
+<link rel="manifest" href="{{asset "manifest.webmanifest"}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{.Kit.Name}}">
+<meta property="og:title" content="{{.Title}}">
+<meta property="og:description" content="{{.Kit.Description}}">
+<meta property="og:url" content="{{.URL}}">
+<meta property="og:image" content="{{abs (asset "img/og.png")}}">
+<meta property="og:image:alt" content="evil club: a pixel axolotl under the stars">
+<meta name="twitter:card" content="summary_large_image">
+{{- end}}
+{{block "head" .}}{{end}}
+</head>
+<body class="k-body{{if .Side}} k-has-side{{end}}{{if .Status}} k-has-status{{end}}{{with .FxList}} k-fx-page" data-fx="{{.}}{{end}}"{{if .Refresh}} data-refresh="60"{{end}}>
+<a class="k-skip" href="#main">skip to content</a>
+{{template "kit/bar" .}}
+{{template "kit/sub" .}}
+<div class="k-frame">
+{{template "kit/side" .}}
+<main id="main" class="k-main k-w-{{or .Width "normal"}}">
+{{block "main" .}}{{end}}
+</main>
+</div>
+{{template "kit/status" .}}
+{{- if not .Inline}}
+<script src="{{asset "kit.js"}}" defer></script>
+{{- if .Fx.Sound}}
+<script src="{{asset "fx/sound.js"}}" defer></script>
+{{- end}}
+{{- if .Fx.Stars}}
+<script src="{{asset "fx/stars.js"}}" defer></script>
+{{- end}}
+{{- if .Fx.Fire}}
+<script src="{{asset "fx/fire.js"}}" defer></script>
+{{- end}}
+{{- if or .Fx.Axolotl .Fx.Eggs}}
+<script src="{{asset "fx/axolotl.js"}}" defer></script>
+{{- end}}
+{{- if .Fx.Text}}
+<script src="{{asset "fx/text.js"}}" defer></script>
+{{- end}}
+{{- if .Fx.Eggs}}
+<script src="{{asset "fx/eggs.js"}}" defer></script>
+{{- end}}
+{{block "scripts" .}}{{end}}
+{{- end}}
+</body>
+</html>
+{{- end}}
+
+{{/* Top bar: brand and path on the left; site links and the visitor on the right. */}}
+{{define "kit/bar" -}}
+<header class="k-bar">
+<nav class="k-bar-path" aria-label="where you are"><a href="{{.Kit.Home}}">{{.Kit.Name}}</a>{{with .Path}} <span class="k-dim">{{.}}</span>{{end}}</nav>
+<nav class="k-bar-nav" aria-label="site">
+{{- $here := .Here}}
+{{- range .Kit.Nav}}
+<a href="{{.Href}}"{{if eq .Text $here}} aria-current="page"{{end}}>{{.Text}}</a>
+{{- end}}
+{{- if .User.LoggedIn}}
+<a class="k-me" href="{{.Kit.Me}}">@{{.User.Handle}}{{if .User.IsAdmin}}<span class="k-dim"> · admin</span>{{end}}</a>
+{{- else}}
+<a class="k-login" href="{{.LoginHref}}"><span class="k-dim">$</span> login</a>
+{{- end}}
+</nav>
+</header>
+{{- end}}
+
+{{/* An event's own menu, under the top bar. */}}
+{{define "kit/sub" -}}
+{{if .Sub}}<nav class="k-subbar" aria-label="this section">
+{{- $here := .SubHere}}
+{{- range .Sub}}
+<a href="{{.Href}}"{{if eq .Text $here}} aria-current="page"{{end}}{{with .Key}} data-key="{{.}}"{{end}}>{{.Text}}{{with .Badge}} <span class="k-badge">{{.}}</span>{{end}}</a>
+{{- end}}
+</nav>{{end}}
+{{- end}}
+
+{{/* Left sidebar, as in admin. Keys show before the text. */}}
+{{define "kit/side" -}}
+{{if .Side}}<button type="button" class="k-side-toggle" aria-label="menu, now on {{or .Current "this page"}}" aria-expanded="false" aria-controls="k-side" data-key="m"><span class="k-side-label" aria-hidden="true">sections</span><span class="k-side-now">{{or .Current "menu"}}</span><span class="k-side-caret" aria-hidden="true">▾</span></button>
+<nav class="k-side" id="k-side" aria-label="sections">
+{{- $cur := .Current}}
+{{- range .Side}}
+{{- if .Href}}
+<a href="{{.Href}}"{{if eq .Text $cur}} aria-current="page"{{end}}{{with .Key}} data-key="{{.}}"{{end}}>{{with .Key}}<span class="k-key">{{.}}</span> {{end}}{{.Text}}{{with .Badge}} <span class="k-badge">{{.}}</span>{{end}}</a>
+{{- else}}
+<p class="k-side-h">{{.Text}}</p>
+{{- end}}
+{{- end}}
+</nav>{{end}}
+{{- end}}
+
+{{/* Status bar: what just happened and its undo on the left; how fresh the page is on the right. */}}
+{{define "kit/status" -}}
+{{with .Status}}<footer class="k-status">
+<span class="k-status-what" role="status">{{.Text}}{{if .Undo}} <form method="post" action="{{.Undo}}"><button class="k-btn k-hot" data-key="u">undo</button></form>{{end}}</span>
+{{if not .Synced.IsZero}}<span class="k-status-sync">synced <time datetime="{{.Synced.Format "2006-01-02T15:04:05Z07:00"}}">{{clock .Synced}}</time> <a class="k-btn" href="" aria-label="refresh now" data-key="r">↻</a></span>{{end}}
+</footer>{{end}}
+{{- end}}
+
+{{/* The error page body. Data is an ErrorInfo. */}}
+{{define "kit/error" -}}
+{{with .Data}}
+<div class="k-error">
+<p class="k-big" aria-hidden="true">{{.Code}}</p>
+<div>
+{{with .Command}}<p class="k-prompt">{{.}}</p>{{end}}
+<h1>{{.Title}}</h1>
+<p class="k-copy">{{.Text}}</p>
+</div>
+</div>
+{{with .Suggest}}<a class="k-note k-suggest" href="{{.Href}}"><span><span class="k-accent">did you mean ›</span> {{.Text}}</span><span class="k-dim">{{.Href}}</span></a>{{end}}
+<nav class="k-actions" aria-label="places to go">
+{{- range .Links}}
+<a class="k-cmd" href="{{.Href}}">{{.Text}}</a>
+{{- end}}
+</nav>
+{{end}}
+{{- end}}

@@ -1,0 +1,13 @@
+<div class="k-grid">
+{{- range .}}
+  <article class="k-card">
+    <div class="k-card-media">{{avatar .Kind 96}}</div>
+    <div class="k-card-body">
+      <h3 class="k-card-title">{{.Title}}</h3>
+      <p class="k-card-by">by {{.By}}{{with .Rank}} · <span class="k-accent">#{{.}}</span>{{end}}</p>
+      <p class="k-card-desc">{{.Desc}}</p>
+      <p class="k-card-links"><a href="{{.URL}}">open ↗</a> <a href="{{.URL}}">repo ↗</a></p>
+    </div>
+  </article>
+{{- end}}
+</div>

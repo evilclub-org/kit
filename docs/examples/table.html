@@ -1,0 +1,16 @@
+<div class="k-scroll">
+<table class="k-table">
+  <thead><tr><th>handle</th><th>role</th><th>joined</th><th class="k-num">entries</th><th></th></tr></thead>
+  <tbody>
+  {{- range .}}
+    <tr{{if .Banned}} class="k-faded"{{end}}>
+      <td>@{{.Handle}}</td>
+      <td>{{chip .Role}}</td>
+      <td class="k-dim">{{date .Joined}}</td>
+      <td class="k-num">{{.Entries}}</td>
+      <td class="k-end"><button class="k-btn">edit</button></td>
+    </tr>
+  {{- end}}
+  </tbody>
+</table>
+</div>

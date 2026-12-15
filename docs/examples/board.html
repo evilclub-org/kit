@@ -1,0 +1,5 @@
+<ol class="k-board">
+{{- range .}}
+  <li><span class="k-board-n">#{{.N}}</span><span class="k-board-what">{{.Title}} <span class="k-dim">by {{.By}}</span></span><span class="k-board-score">{{.Score}}</span></li>
+{{- end}}
+</ol>

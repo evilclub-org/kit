@@ -1,0 +1,123 @@
+{{define "head"}}{{template "d-style"}}{{end}}
+
+{{define "main"}}
+{{with .Data}}
+<div class="d-wrap">
+<p class="k-prompt">cat ~/kit/{{.Cat}}/{{.ID}}</p>
+<h1>{{.Name}}</h1>
+<p class="k-lead">{{.Lead}}</p>
+
+<div class="d-tools">
+  {{template "d-search" .}}
+  <span class="k-actions">
+    <button type="button" class="k-btn" data-fold="open" data-key="e">expand all</button>
+    <button type="button" class="k-btn" data-fold="close" data-key="c">collapse all</button>
+  </span>
+</div>
+{{if gt (len .Shown) 1}}
+<nav class="d-toc" aria-label="on this page">
+  {{- range .Shown}}<a href="#{{.ID}}">{{.Title}}</a>{{end}}
+</nav>
+{{end}}
+
+{{range .Shown}}{{template "d-example" .}}{{end}}
+
+<nav class="d-pager" aria-label="next and previous">
+  {{with .Prev}}<a class="k-cmd" href="{{$.Data.Base}}/{{.ID}}" data-key="[">cd ../{{.ID}}</a>{{else}}<span></span>{{end}}
+  {{with .Next}}<a class="k-cmd" href="{{$.Data.Base}}/{{.ID}}" data-key="]">cd ../{{.ID}}</a>{{end}}
+</nav>
+</div>
+{{end}}
+{{end}}
+
+{{define "scripts"}}
+{{- if eq .Data.Cat "effects"}}
+<script src="{{asset "fx/sound.js"}}" defer></script>
+<script src="{{asset "fx/stars.js"}}" defer></script>
+<script src="{{asset "fx/fire.js"}}" defer></script>
+<script src="{{asset "fx/axolotl.js"}}" defer></script>
+<script src="{{asset "fx/text.js"}}" defer></script>
+<script src="{{asset "fx/eggs.js"}}" defer></script>
+{{- end}}
+{{template "d-search-js"}}
+<script>
+// docs only: expand/collapse all, and open whatever a link points at
+(() => {
+  for (const b of document.querySelectorAll("[data-fold]")) {
+    b.addEventListener("click", () => {
+      const open = b.dataset.fold === "open";
+      for (const d of document.querySelectorAll(".d-ex, .d-code")) d.open = open;
+    });
+  }
+  const reveal = () => {
+    const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!el) return;
+    for (let d = el.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+    el.scrollIntoView();
+  };
+  addEventListener("hashchange", reveal);
+  reveal();
+})();
+
+// docs only: demos are for trying, and never post or leave the page
+(() => {
+  const say = (t) => window.Kit && Kit.say(t);
+  document.addEventListener("submit", (e) => {
+    const f = e.target.closest(".d-demo form");
+    if (!f) return;
+    e.preventDefault();
+    say(`demo: would ${(f.getAttribute("method") || "get").toUpperCase()} ${f.getAttribute("action")}, nothing sent`);
+  });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest(".d-demo a[href]");
+    if (!a || a.getAttribute("href").startsWith("#")) return;
+    e.preventDefault();
+    const seg = a.closest(".k-seg");
+    if (seg) { for (const b of seg.querySelectorAll("[aria-pressed]")) b.setAttribute("aria-pressed", String(b === a)); return; }
+    say(`demo: this would open ${a.getAttribute("href")}`);
+  });
+
+  // effect controls: "stars:on", "fire:0.45", "axolotl:hop" go to the box in the same demo
+  const boxOf = (el) => el.closest(".d-demo").querySelector(".k-fxbox");
+  const send = (box, name, detail) => box.dispatchEvent(new CustomEvent(name, { detail }));
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".d-demo [data-do]");
+    if (!b) return;
+    const [fx, arg] = b.dataset.do.split(":");
+    if (fx === "text") { window.EvilText && b.closest(".d-demo").querySelectorAll("[data-type]").forEach(EvilText.type); return; }
+    if (fx === "eggs") { window.EvilEggs && EvilEggs.sticker(); return; }
+    const box = boxOf(b);
+    if (!box) return;
+    if (fx === "stars") send(box, "evil:stars", { on: arg === "on" });
+    if (fx === "fire") send(box, "evil:fire", { heat: Number(arg) });
+    if (fx === "axolotl") send(box, "evil:axolotl-do", arg);
+    const row = b.closest(".d-play");
+    for (const x of row.querySelectorAll("[data-do]")) x.removeAttribute("aria-pressed");
+    if (fx !== "axolotl") b.setAttribute("aria-pressed", "true");
+  });
+
+  // the small page: rebuild its box with the effects that are switched on
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-mini]");
+    if (!b) return;
+    b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+    const old = boxOf(b);
+    const box = old.cloneNode(false);
+    box.append(old.querySelector(".d-mini-page").cloneNode(true));
+    const on = [...b.closest(".d-play").querySelectorAll("[data-mini]")].filter((x) => x.getAttribute("aria-pressed") === "true").map((x) => x.dataset.mini);
+    box.dataset.fx = on.join(" ");
+    old.replaceWith(box);
+    for (const fx of on) window.EvilFx && EvilFx[fx] && EvilFx[fx](box);
+  });
+
+  // previews in a frame: the buttons pick the page
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-frame] [data-src]");
+    if (!b) return;
+    const demo = b.closest(".d-demo");
+    for (const x of demo.querySelectorAll("[data-src]")) x.setAttribute("aria-pressed", String(x === b));
+    document.getElementById(b.closest("[data-frame]").dataset.frame).src = b.dataset.src;
+  });
+})();
+</script>
+{{end}}

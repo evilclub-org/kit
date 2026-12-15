@@ -1,0 +1,15 @@
+<div class="k-scroll">
+<table class="k-table">
+  <thead><tr><th>token</th><th class="k-num">size</th><th>for</th><th>looks like</th></tr></thead>
+  <tbody>
+  {{- range .}}
+    <tr>
+      <td><button class="k-btn" data-copy="var({{.Var}})">{{.Var}}</button></td>
+      <td class="k-num k-dim">{{.Px}}</td>
+      <td class="k-dim">{{.Use}}</td>
+      <td style="font-size:{{.Px}};line-height:1.4">{{.Sample}}</td>
+    </tr>
+  {{- end}}
+  </tbody>
+</table>
+</div>

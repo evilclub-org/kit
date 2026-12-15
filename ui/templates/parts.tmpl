@@ -1,0 +1,64 @@
+{{define "chip"}}<span class="k-chip k-chip-{{.Kind}}">{{.Text}}</span>{{end}}
+
+{{define "copyline"}}<button type="button" class="k-copyline" data-copy="{{.Text}}"><span class="k-copyline-text">{{.Shown}}</span><span class="k-copyline-act" aria-hidden="true">copy</span></button>{{end}}
+
+{{define "dot"}}<span class="k-dot k-dot-{{.Kind}}" role="img" aria-label="{{.State}}">●</span>{{end}}
+
+{{define "logo"}}<span class="k-logo"><pre aria-hidden="true">{{.}}</pre><span class="k-sr">evil club</span></span>{{end}}
+
+{{define "field" -}}
+{{- if eq .Type "rank"}}{{template "rank" .}}{{else -}}
+<div class="k-field{{if eq .Type "checkbox"}} k-field-check{{end}}">
+{{- if eq .Type "checkbox"}}
+<label for="{{.ID}}"><input id="{{.ID}}" name="{{.Name}}" type="checkbox" value="on"{{if .Value}} checked{{end}}{{if .Required}} required{{end}}{{if .Err}} aria-invalid="true"{{end}}{{if or .Hint .Err}} aria-describedby="{{.ID}}-note"{{end}}> {{.Label}}</label>
+{{- else}}
+<label for="{{.ID}}">{{.Label}}{{with .Key}} <kbd>{{.}}</kbd>{{end}}{{if eq .Type "range"}} <output for="{{.ID}}" class="k-range-out">{{.RangeLabel}}</output>{{end}}</label>
+{{- if eq .Type "range"}}
+<input id="{{.ID}}" name="{{.Name}}" type="range" min="{{.Min}}" max="{{.Max}}" step="1" value="{{.Value}}"{{with .Labels}} aria-valuetext="{{$.RangeLabel}}" data-labels="{{$.LabelList}}"{{end}}{{if or .Hint .Err}} aria-describedby="{{.ID}}-note"{{end}}>
+{{- with .Labels}}
+<p class="k-ends" aria-hidden="true"><span>{{index . 0}}</span><span>{{index . (len . | dec)}}</span></p>
+{{- end}}
+{{- else if eq .Type "textarea"}}
+<textarea id="{{.ID}}" name="{{.Name}}" rows="{{.Rows}}"{{with .Placeholder}} placeholder="{{.}}"{{end}}{{if .Required}} required{{end}}{{if .Err}} aria-invalid="true"{{end}}{{if or .Hint .Err}} aria-describedby="{{.ID}}-note"{{end}}{{with .Key}} data-key="{{.}}"{{end}}>{{.Value}}</textarea>
+{{- else if eq .Type "select"}}
+<select id="{{.ID}}" name="{{.Name}}"{{if .Required}} required{{end}}{{if .Err}} aria-invalid="true"{{end}}{{if or .Hint .Err}} aria-describedby="{{.ID}}-note"{{end}}{{with .Key}} data-key="{{.}}"{{end}}>
+{{- range .Options}}<option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Text}}</option>{{end -}}
+</select>
+{{- else}}
+<input id="{{.ID}}" name="{{.Name}}" type="{{.Type}}"{{with .Value}} value="{{.}}"{{end}}{{with .Placeholder}} placeholder="{{.}}"{{end}}{{with .Autocomplete}} autocomplete="{{.}}"{{end}}{{if .Required}} required{{end}}{{if .Err}} aria-invalid="true"{{end}}{{if or .Hint .Err}} aria-describedby="{{.ID}}-note"{{end}}{{with .Key}} data-key="{{.}}"{{end}}>
+{{- end}}
+{{- end}}
+{{- if .Err}}
+<p class="k-err" id="{{.ID}}-note">{{.Err}}</p>
+{{- else if .Hint}}
+<p class="k-hint" id="{{.ID}}-note">{{.Hint}}</p>
+{{- end}}
+</div>
+{{- end}}
+{{- end}}
+
+{{/* A list to put in order. Without JS each ↑/↓ posts the form (see ui.Move); with JS they move
+     the item in place, and a mouse can drag. The hidden first button keeps Enter submitting the
+     form, not moving an item. */}}
+{{define "rank" -}}
+<fieldset class="k-field k-rank-field">
+<legend>{{.Label}}{{with .Hint}} <span class="k-dim">({{.}})</span>{{end}}</legend>
+<button type="submit" class="k-sr" tabindex="-1" aria-hidden="true">submit</button>
+<ol class="k-rank">
+{{- $n := len .Options}}{{$name := .Name}}
+{{- range $i, $o := .Options}}
+<li class="k-rank-item">
+<input type="hidden" name="{{$name}}" value="{{$o.Value}}">
+<span class="k-rank-n">{{inc $i}}</span>
+<span class="k-rank-label">{{$o.Text}}</span>
+<button type="submit" name="{{$name}}-move" value="{{$i}}:up" class="k-rank-btn" aria-label="move {{$o.Text}} up"{{if eq $i 0}} disabled{{end}}>↑</button>
+<button type="submit" name="{{$name}}-move" value="{{$i}}:down" class="k-rank-btn" aria-label="move {{$o.Text}} down"{{if last $i $n}} disabled{{end}}>↓</button>
+</li>
+{{- end}}
+</ol>
+<p class="k-sr" aria-live="polite"></p>
+{{- with .Err}}
+<p class="k-err">{{.}}</p>
+{{- end}}
+</fieldset>
+{{- end}}

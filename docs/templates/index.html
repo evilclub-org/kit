@@ -1,0 +1,61 @@
+{{define "head"}}{{template "d-style"}}{{end}}
+
+{{define "main"}}
+{{with .Data}}
+<div class="d-wrap">
+<h1 class="d-title">evil club kit <span class="k-chip k-chip-plain">v{{.Version}}</span></h1>
+<p class="k-lead">Every piece of the evil club look, with the code that draws it. These pages are built
+with the kit itself: the bar, the sidebar, the status bar and every box. Each demo is a template file in
+<code>docs/examples/</code>; the page runs it and prints the same file, so the code always matches what
+you see.</p>
+<div class="d-get">{{copyline (printf "go get github.com/evilclub-org/kit@v%s" .Version)}}</div>
+
+<details class="k-fold k-plain">
+  <summary>who you are on these pages: {{if .Real.LoggedIn}}@{{.Real.Handle}} ({{.Real.Role}}){{else}}nobody, you're anonymous{{end}}</summary>
+  <div class="k-fold-body">
+    <p class="k-copy">The kit has no login of its own. It shows whoever Caddy says is visiting, from the
+    <code>X-Evil-Handle</code> header that auth sets. Run locally there is no Caddy, so you're anonymous.
+    To see how the bar looks for others, preview it as:</p>
+    <div class="k-seg">
+      <a class="k-btn" href="?as=real" aria-pressed="{{eq .As "real"}}">the real you</a>
+      <a class="k-btn" href="?as=member" aria-pressed="{{eq .As "member"}}">a member</a>
+      <a class="k-btn" href="?as=admin" aria-pressed="{{eq .As "admin"}}">an admin</a>
+    </div>
+  </div>
+</details>
+
+<div class="d-tools">{{template "d-search" .}}</div>
+
+<div id="d-cats">
+{{- range .Cats}}
+<section class="d-cat" aria-labelledby="cat-{{.Name}}">
+  <p class="k-prompt" id="cat-{{.Name}}">ls ~/kit/{{.Name}}</p>
+  <div class="k-tiles">
+  {{- range .Sections}}
+    <a class="k-tile d-card" href="{{$.Data.Base}}/{{.ID}}">
+      <span class="k-tile-label">{{len .Examples}} {{if eq (len .Examples) 1}}piece{{else}}pieces{{end}}</span>
+      <span class="k-tile-value">{{.Name}}</span>
+      <span class="k-dim k-small">{{.Lead}}</span>
+    </a>
+  {{- end}}
+  </div>
+</section>
+{{- end}}
+</div>
+
+<h2>keys</h2>
+<dl class="k-keys">
+  <dt><kbd>/</kbd></dt><dd>search everything, from any page (arrows to pick, enter to open)</dd>
+  <dt><kbd>m</kbd></dt><dd>open the sections menu, on phones</dd>
+  <dt><kbd>o</kbd></dt><dd>this overview</dd>
+  <dt><kbd>1</kbd>–<kbd>0</kbd></dt><dd>the first ten sections, in sidebar order</dd>
+  <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>previous and next section</dd>
+  <dt><kbd>e</kbd> <kbd>c</kbd></dt><dd>expand or collapse everything on a section page</dd>
+  <dt><kbd>u</kbd> <kbd>r</kbd></dt><dd>undo (when the status bar offers it), refresh</dd>
+  <dt><kbd>esc</kbd></dt><dd>leave a field</dd>
+</dl>
+</div>
+{{end}}
+{{end}}
+
+{{define "scripts"}}{{template "d-search-js"}}{{end}}
