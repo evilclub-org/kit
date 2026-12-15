@@ -50,7 +50,8 @@ body { margin: 0; min-height: 100vh; }
 a { color: inherit; }
 a:hover { color: var(--peach); }
 h1, h2, h3 { font-weight: 400; line-height: 1.4; margin: 0 0 .5rem; }
-h1 { font-size: var(--fs-h1); }
+h1 { font-size: var(--fs-h1); margin-bottom: 1.25rem; }
+h2 + p, h3 + p { margin-top: -.25rem; }
 h2 { font-size: var(--fs-h2); margin-top: 2.5rem; }
 h3 { font-size: var(--fs); color: var(--dim); margin-top: 1.5rem; }
 p { margin: 0 0 1rem; }
@@ -264,7 +265,15 @@ pre.k-code.k-copied { animation: none; border-color: var(--peach); transition: b
 .k-armed, .k-armed:hover { border-color: var(--peach) !important; color: var(--peach) !important; background: var(--bg) !important; }
 
 .k-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 1rem; }
-.k-actions form { margin: 0; }
+.k-actions form, .k-solo form, .k-submit form { margin: 0; }
+
+/* a page's one action stands alone, centred, with room around it */
+.k-solo { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 2.5rem 0; }
+.k-solo + .k-small, .k-solo + .k-dim { text-align: center; }
+
+/* a form's one action fills the form's width, so it can't be missed or mis-tapped */
+.k-submit { margin: .5rem 0 0; }
+.k-submit > .k-cmd, .k-submit > form > .k-cmd { display: block; width: 100%; text-align: center; padding: 11px 16px; }
 
 /* segmented choice: buttons with aria-pressed */
 .k-seg { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -305,10 +314,11 @@ button.k-swatch.k-copied::after { animation: k-flash 1.3s ease-out; }
 
 /* ---- boxes ---- */
 
-.k-panel { background: var(--box); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 0 0 1rem; }
+.k-panel { background: var(--box); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; margin: 0 0 1.5rem; }
+.k-panel > :last-child { margin-bottom: 0; }
 .k-note {
   display: block; border: 1px dashed var(--line); border-radius: var(--radius); padding: 14px 16px;
-  margin: 0 0 1rem; color: var(--fg); text-decoration: none;
+  margin: 1.5rem 0; color: var(--fg); text-decoration: none;
 }
 .k-note > :last-child { margin-bottom: 0; }
 a.k-note:hover { border-color: var(--mauve); color: var(--fg); }
@@ -357,11 +367,11 @@ a.k-row:hover, .k-row:hover { background: var(--box); color: var(--fg); }
 .k-form { display: grid; gap: 4px 16px; }
 .k-form.k-cols { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .k-form .k-span { grid-column: 1 / -1; }
-.k-field { margin: 0 0 1rem; min-width: 0; }
-.k-field > label { display: block; color: var(--dim); margin-bottom: 4px; }
+.k-field { margin: 0 0 1.25rem; min-width: 0; }
+.k-field > label { display: block; color: var(--dim); margin-bottom: 6px; }
 .k-field > input, .k-field > select, .k-field > textarea { width: 100%; }
 .k-field-check > label { color: var(--fg); cursor: pointer; }
-.k-hint { color: var(--dim); font-size: 13px; margin: 4px 0 0; }
+.k-hint { color: var(--dim); font-size: 13px; margin: 6px 0 0; }
 .k-err { color: var(--peach); font-size: 13px; margin: 4px 0 0; }
 fieldset { border: 0; padding: 0; margin: 0 0 1rem; min-width: 0; }
 legend { color: var(--dim); padding: 0; margin-bottom: 6px; }

@@ -102,28 +102,28 @@ var tmpl = template.Must(template.New("mail").Funcs(template.FuncMap{
 <body style="margin:0;padding:0;background:#292b47;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{.Preheader}}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#292b47;">
-<tr><td align="center" style="padding:28px 14px 36px;">
+<tr><td align="center" style="padding:36px 16px 44px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
 
-<tr><td align="center" style="padding:8px 0 30px;">
+<tr><td align="center" style="padding:8px 0 40px;">
 <pre role="img" aria-label="evil club" style="margin:0;{{font}};font-size:9.5px;line-height:1.15;color:#eceae3;text-shadow:1px 1px 0 #b37385;white-space:pre;overflow:hidden;text-align:left;display:inline-block;">{{.Logo}}</pre>
 </td></tr>
 
-<tr><td style="{{font}};font-size:15px;line-height:1.7;color:#eceae3;padding:0 4px;">
-{{range .Paras}}<p style="margin:0 0 18px;">{{range $i, $l := lines .}}{{if $i}}<br>{{end}}{{$l}}{{end}}</p>
+<tr><td style="{{font}};font-size:15px;line-height:1.7;color:#eceae3;padding:0 8px;">
+{{range .Paras}}<p style="margin:0 0 20px;">{{range $i, $l := lines .}}{{if $i}}<br>{{end}}{{$l}}{{end}}</p>
 {{end}}
 {{with .Button}}
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 24px;">
-<tr><td style="background:#f5a885;border-radius:6px;">
-<a href="{{.URL}}" style="display:inline-block;padding:11px 20px;{{font}};font-size:15px;color:#292b47;text-decoration:none;"><span style="color:#b37385;">$</span> {{.Text}}</a>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:32px auto 14px;">
+<tr><td align="center" style="background:#f5a885;border-radius:6px;">
+<a href="{{.URL}}" style="display:inline-block;padding:13px 28px;{{font}};font-size:15px;color:#292b47;text-decoration:none;"><span style="color:#b37385;">$</span> {{.Text}}</a>
 </td></tr>
 </table>
-<p style="margin:0 0 18px;font-size:12px;color:#9d9ab6;word-break:break-all;">or open {{.URL}}</p>
+<p style="margin:0 0 32px;font-size:12px;line-height:1.6;color:#9d9ab6;text-align:center;word-break:break-all;">or open {{.URL}}</p>
 {{end}}
-{{range .After}}<p style="margin:0 0 18px;">{{range $i, $l := lines .}}{{if $i}}<br>{{end}}{{$l}}{{end}}</p>
+{{range .After}}<p style="margin:0 0 20px;">{{range $i, $l := lines .}}{{if $i}}<br>{{end}}{{$l}}{{end}}</p>
 {{end}}
-<p style="margin:28px 0 0;">{{.Signoff}}<br><a href="{{.SiteURL}}/" style="color:#9d9ab6;text-decoration:none;">evil club · {{.Host}}</a></p>
-{{with .Footer}}<p style="margin:28px 0 0;font-size:12px;color:#9d9ab6;">{{.}}</p>{{end}}
+<p style="margin:36px 0 0;padding-top:24px;border-top:1px solid #3f4168;">{{.Signoff}}<br><a href="{{.SiteURL}}/" style="color:#9d9ab6;text-decoration:none;">evil club · {{.Host}}</a></p>
+{{with .Footer}}<p style="margin:24px 0 0;font-size:12px;line-height:1.6;color:#9d9ab6;">{{.}}</p>{{end}}
 </td></tr>
 
 </table>

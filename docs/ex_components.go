@@ -18,6 +18,12 @@ of a page, and only one.`,
 			File: "cmd",
 		},
 		{
+			ID: "alone", Title: "a button on its own",
+			About: `When a page's whole point is one button, centre it with <code>k-solo</code> and give it room.
+Under a form, <code>k-submit</code> makes the one submit button full width, so it reads as the end of the form.`,
+			File: "alone",
+		},
+		{
 			ID: "btn", Title: "small buttons",
 			About: `For rows, tables and bars, where a command box would be too loud.
 <code>k-hot</code> is for undo and other "look here" actions.`,

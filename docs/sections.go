@@ -30,7 +30,7 @@ func sections() []Section {
 			IDs: []string{"bar", "sub", "side", "status"}},
 
 		{ID: "actions", Name: "actions", Cat: "components", Lead: "Buttons, two-click buttons for destructive actions, choices and shortcuts.",
-			IDs: []string{"cmd", "btn", "confirm", "seg", "keys", "stick"}},
+			IDs: []string{"cmd", "alone", "btn", "confirm", "seg", "keys", "stick"}},
 		{ID: "data", Name: "showing data", Cat: "components", Lead: "Chips, health dots, list rows, tables, number tiles, times and empty states.",
 			IDs: []string{"chips", "dots", "rows", "table", "tiles", "times", "empty", "board"}},
 		{ID: "forms", Name: "forms", Cat: "components", Lead: "Fields wired up for screen readers, sliders with words, lists to put in order, and a trap for bots.",
