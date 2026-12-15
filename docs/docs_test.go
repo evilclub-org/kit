@@ -117,7 +117,7 @@ func TestDemoFlowsAndErrors(t *testing.T) {
 		{"GET", "/demo/502", 502, "this part is offline"},
 		{"GET", "/demo/static/503", 503, "back soon"},
 		{"GET", "/nope", 404, "no such page"},
-		{"GET", "/?as=admin", 200, "· admin</span>"},
+		{"GET", "/?as=admin", 200, `href="/admin">admin</a>`},
 	}
 	for _, c := range cases {
 		w := get(t, h, c.method, c.path)
@@ -125,7 +125,7 @@ func TestDemoFlowsAndErrors(t *testing.T) {
 			t.Errorf("%s %s: %d, want %d with %q", c.method, c.path, w.Code, c.code, c.want)
 		}
 	}
-	if strings.Contains(get(t, h, "GET", "/").Body.String(), "· admin</span>") {
+	if strings.Contains(get(t, h, "GET", "/").Body.String(), `href="/admin">admin</a>`) {
 		t.Error("anonymous visitor shown as admin")
 	}
 }

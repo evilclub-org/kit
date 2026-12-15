@@ -48,6 +48,7 @@ type Config struct {
 	Home  string // where the brand links; default "/"
 	Login string // login page; default "/login" (the current page is added as ?next=)
 	Me    string // the account page the handle links to; default "/me"
+	Admin string // where the admin chip next to an admin's handle links; default "/admin"
 	Nav   []Link // right side of the top bar; default events and members
 
 	// Kit is where the kit's own files are served; default <Base>/_kit. Apps that share the
@@ -129,6 +130,9 @@ func New(cfg Config, fsys fs.FS, glob string) (*Site, error) {
 	}
 	if cfg.Me == "" {
 		cfg.Me = "/me"
+	}
+	if cfg.Admin == "" {
+		cfg.Admin = "/admin"
 	}
 	if cfg.SiteURL == "" {
 		cfg.SiteURL = "https://evilclub.org"

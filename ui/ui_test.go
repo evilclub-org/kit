@@ -65,13 +65,13 @@ func TestRenderAnonymousAndMember(t *testing.T) {
 	if !strings.Contains(member, `<p id="who">@nyx</p>`) || !strings.Contains(member, `class="k-me" href="/me">@nyx</a>`) {
 		t.Errorf("member page does not show @nyx:\n%s", member)
 	}
-	if strings.Contains(member, "· admin") {
+	if strings.Contains(member, `href="/admin"`) {
 		t.Error("a member is shown as admin")
 	}
 
 	admin := get(t, render, "/events/chess/", map[string]string{evil.HeaderHandle: "axolotl", evil.HeaderRole: "admin"}).Body.String()
-	if !strings.Contains(admin, "· admin") {
-		t.Error("admin not marked in the bar")
+	if !strings.Contains(admin, `href="/admin">admin</a>`) {
+		t.Error("no admin link in the bar")
 	}
 }
 

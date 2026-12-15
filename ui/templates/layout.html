@@ -75,7 +75,10 @@
 <a href="{{.Href}}"{{if eq .Text $here}} aria-current="page"{{end}}>{{.Text}}</a>
 {{- end}}
 {{- if .User.LoggedIn}}
-<a class="k-me" href="{{.Kit.Me}}">@{{.User.Handle}}{{if .User.IsAdmin}}<span class="k-dim"> · admin</span>{{end}}</a>
+<a class="k-me" href="{{.Kit.Me}}">@{{.User.Handle}}</a>
+{{- if .User.IsAdmin}}
+<a href="{{.Kit.Admin}}"{{if eq "admin" $here}} aria-current="page"{{end}}>admin</a>
+{{- end}}
 {{- else}}
 <a class="k-login" href="{{.LoginHref}}"><span class="k-dim">$</span> login</a>
 {{- end}}
