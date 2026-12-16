@@ -1,12 +1,15 @@
 <p class="k-prompt">ls -l ~/events</p>
 <div class="k-rows">
 {{- range .}}
-  <a class="k-row" href="{{.Href}}">
+  <div class="k-row">
     {{chip .Status}}
     <span class="k-dim k-w12">{{.When}}</span>
-    <span class="k-w12">{{.Name}}</span>
+    <a class="k-row-link k-w12" href="{{.Href}}">{{.Name}}</a>
     <span class="k-grow">{{.Text}}</span>
-  </a>
+    {{- if .Join}}
+    <span class="k-end"><button class="k-cmd k-primary" type="button">join</button></span>
+    {{- end}}
+  </div>
 {{- else}}
   <p class="k-empty">no events yet.</p>
 {{- end}}

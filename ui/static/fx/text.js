@@ -49,14 +49,20 @@
 
   // ---- scramble ----
   const GLYPHS = '!<>-_\\/[]{}=+*^?#';
+  // It edits its own text node rather than textContent, so the typewriter, which keeps that node,
+  // still finds it; and it reads the word before the typewriter blanks it (see start).
   function scramble(el) {
+    if (el._kitScramble) return;
+    el._kitScramble = true;
     const original = el.textContent.trim();
     const alt = el.dataset.alt;
+    const node = [...el.childNodes].find((n) => n.nodeType === 3) || el.appendChild(document.createTextNode(''));
+    const set = (s) => { node.nodeValue = s; };
     let timer = null;
     const to = (target) => {
       clearInterval(timer);
       el.classList.toggle('k-alt', target === alt);
-      if (reduce) { el.textContent = target; return; }
+      if (reduce) { set(target); return; }
       const total = 12;
       let frame = 0;
       timer = setInterval(() => {
@@ -65,7 +71,7 @@
         for (let i = 0; i < target.length; i++) {
           out += frame >= (total * (i + 1)) / target.length ? target[i] : GLYPHS[(Math.random() * GLYPHS.length) | 0];
         }
-        el.textContent = out;
+        set(out);
         if (frame >= total) clearInterval(timer);
       }, 30);
     };
@@ -78,8 +84,8 @@
   }
 
   const start = () => {
+    document.querySelectorAll('.k-scramble[data-alt]').forEach(scramble); // first: typing blanks the words
     document.querySelectorAll('[data-type]').forEach(type);
-    document.querySelectorAll('.k-scramble[data-alt]').forEach(scramble);
   };
   window.EvilText = { type, scramble };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

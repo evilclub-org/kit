@@ -72,11 +72,13 @@ as text: colour alone isn't enough.`,
 		},
 		{
 			ID: "rows", Title: "list rows",
-			About: `The <code>ls -l</code> list: events, members, entries. A row is a link or a div; its
-children sit side by side and wrap on phones. <code>k-grow</code> takes the spare room,
-<code>k-end</code> pushes buttons right, <code>k-w8</code>/<code>12</code>/<code>16</code> fix a column's
-width in characters. Add <code>k-tight</code> to the list for admin density. Always have an
-<code>else</code>.`,
+			About: `The <code>ls -l</code> list: events, members, entries. A row is a link, or a div
+when it has buttons: then its <code>k-row-link</code> covers the whole row, so a click anywhere opens
+it, and the buttons in <code>k-end</code> stay clickable. Children sit side by side and wrap on
+phones. <code>k-grow</code> takes the spare room, <code>k-w8</code>/<code>12</code>/<code>16</code> fix
+a column's width in characters. A row's main action is a <code>k-cmd</code>; use
+<code>k-btn</code> for the rest. Add <code>k-tight</code> to the list for admin density. Always
+have an <code>else</code>.`,
 			File: "rows",
 			Data: func(*http.Request) any { return events },
 		},
@@ -271,10 +273,13 @@ var apps = []struct{ Name, State string }{
 	{"caddy", "healthy"}, {"auth", "healthy"}, {"site", "starting"}, {"ev-chess", "unhealthy"}, {"ev-input", "archived"},
 }
 
-var events = []struct{ Status, When, Name, Text, Href string }{
-	{"open", "2027-01-10", "chess", "play bots made by our members, or write your own", "#rows"},
-	{"ended", "2026-11-20", "input", "the input gallery: evil input fields, voted on with Elo", "#rows"},
-	{"always", "sticker", "ship-site", "put your own site online and join the ring", "#rows"},
+var events = []struct {
+	Status, When, Name, Text, Href string
+	Join                           bool
+}{
+	{"open", "2027-01-10", "chess", "play bots made by our members, or write your own", "#rows", true},
+	{"ended", "2026-11-20", "input", "the input gallery: evil input fields, voted on with Elo", "#rows", false},
+	{"always", "→ sticker", "website", "make your own website and put it on your profile", "#rows", true},
 }
 
 var people = func() []struct {

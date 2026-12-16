@@ -341,9 +341,16 @@ a.k-tile:hover { border-color: var(--mauve); color: var(--fg); }
 /* rows: the "ls -l" list. Each row is a link or a div; its children sit side by side and wrap. */
 .k-rows { border-top: 1px solid var(--line); margin: 0 0 1rem; }
 .k-row {
-  display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline;
+  display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; position: relative;
   padding: 12px; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--fg);
 }
+/* a row with its own buttons can't be one link: make it a div, and its .k-row-link covers the
+   whole row, so a click anywhere opens it; .k-end's buttons stay on top. */
+.k-row-link { color: inherit; text-decoration: none; }
+.k-row-link::after { content: ""; position: absolute; inset: 0; }
+.k-row:has(.k-row-link) { cursor: pointer; }
+.k-row .k-end { position: relative; z-index: 1; }
+.k-row .k-end .k-cmd { padding: 5px 14px; }
 .k-rows.k-tight .k-row { padding: 8px 10px; }
 a.k-row:hover, .k-row:hover { background: var(--box); color: var(--fg); }
 .k-row > .k-grow { flex: 1 1 260px; min-width: 0; color: var(--copy); }
