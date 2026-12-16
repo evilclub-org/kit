@@ -17,6 +17,7 @@ package mail
 import (
 	"bytes"
 	"html/template"
+	"regexp"
 	"strings"
 
 	"github.com/evilclub-org/kit/ui"
@@ -26,7 +27,7 @@ import (
 type Message struct {
 	Subject   string
 	Preheader string   // the preview line inboxes show; default Subject
-	Paras     []string // plain-text paragraphs before the button; line breaks are kept
+	Paras     []string // plain-text paragraphs before the button; line breaks are kept; [text](link) becomes a link
 	Button    *Button  // one main action, like the magic link
 	After     []string // paragraphs after the button
 	Signoff   string   // default "the axolotl"
@@ -70,13 +71,13 @@ func (m Message) Text() string {
 	m = m.defaults()
 	var b strings.Builder
 	for _, p := range m.Paras {
-		b.WriteString(p + "\n\n")
+		b.WriteString(textLinks(p, m.SiteURL) + "\n\n")
 	}
 	if m.Button != nil {
 		b.WriteString("$ " + m.Button.Text + "\n" + m.Button.URL + "\n\n")
 	}
 	for _, p := range m.After {
-		b.WriteString(p + "\n\n")
+		b.WriteString(textLinks(p, m.SiteURL) + "\n\n")
 	}
 	b.WriteString(m.Signoff + "\nevil club · " + m.SiteURL + "/\n")
 	if m.Footer != "" {
@@ -85,10 +86,43 @@ func (m Message) Text() string {
 	return b.String()
 }
 
+// mdLink is [text](link). Links are https, http, mailto or a site path like /events.
+var mdLink = regexp.MustCompile(`\[([^\[\]\n]+)\]\(((?:https?://|mailto:|/)[^\s()]*)\)`)
+
+func absURL(u, site string) string {
+	if strings.HasPrefix(u, "/") {
+		return site + u
+	}
+	return u
+}
+
+// textLinks writes each [text](link) as "text (full link)" for the plain-text part.
+func textLinks(s, site string) string {
+	return mdLink.ReplaceAllStringFunc(s, func(m string) string {
+		p := mdLink.FindStringSubmatch(m)
+		return p[1] + " (" + absURL(p[2], site) + ")"
+	})
+}
+
+// htmlLinks escapes one line and turns each [text](link) into a link.
+func htmlLinks(line, site string) template.HTML {
+	var b strings.Builder
+	last := 0
+	for _, ix := range mdLink.FindAllStringSubmatchIndex(line, -1) {
+		b.WriteString(template.HTMLEscapeString(line[last:ix[0]]))
+		b.WriteString(`<a href="` + template.HTMLEscapeString(absURL(line[ix[4]:ix[5]], site)) +
+			`" style="color:#f5a885;text-decoration:underline;">` + template.HTMLEscapeString(line[ix[2]:ix[3]]) + `</a>`)
+		last = ix[1]
+	}
+	b.WriteString(template.HTMLEscapeString(line[last:]))
+	return template.HTML(b.String())
+}
+
 const font = `ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono','Courier New',monospace`
 
 var tmpl = template.Must(template.New("mail").Funcs(template.FuncMap{
 	"lines": func(s string) []string { return strings.Split(s, "\n") },
+	"links": htmlLinks,
 	"font":  func() template.CSS { return template.CSS("font-family:" + font) },
 }).Parse(`<!doctype html>
 <html lang="en">
@@ -110,7 +144,7 @@ var tmpl = template.Must(template.New("mail").Funcs(template.FuncMap{
 </td></tr>
 
 <tr><td style="{{font}};font-size:15px;line-height:1.7;color:#eceae3;padding:0 8px;">
-{{range .Paras}}<p style="margin:0 0 20px;">{{range $i, $l := lines .}}{{if $i}}<br>{{end}}{{$l}}{{end}}</p>
+{{range .Paras}}<p style="margin:0 0 20px;">{{range $i, $l := lines .}}{{if $i}}<br>{{end}}{{links $l $.SiteURL}}{{end}}</p>
 {{end}}
 {{with .Button}}
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:32px auto 14px;">
@@ -120,7 +154,7 @@ var tmpl = template.Must(template.New("mail").Funcs(template.FuncMap{
 </table>
 <p style="margin:0 0 32px;font-size:12px;line-height:1.6;color:#9d9ab6;text-align:center;word-break:break-all;">or open {{.URL}}</p>
 {{end}}
-{{range .After}}<p style="margin:0 0 20px;">{{range $i, $l := lines .}}{{if $i}}<br>{{end}}{{$l}}{{end}}</p>
+{{range .After}}<p style="margin:0 0 20px;">{{range $i, $l := lines .}}{{if $i}}<br>{{end}}{{links $l $.SiteURL}}{{end}}</p>
 {{end}}
 <p style="margin:36px 0 0;padding-top:24px;border-top:1px solid #3f4168;">{{.Signoff}}<br><a href="{{.SiteURL}}/" style="color:#9d9ab6;text-decoration:none;">evil club · {{.Host}}</a></p>
 {{with .Footer}}<p style="margin:24px 0 0;font-size:12px;line-height:1.6;color:#9d9ab6;">{{.}}</p>{{end}}

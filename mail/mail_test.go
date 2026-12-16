@@ -36,3 +36,28 @@ func TestMessage(t *testing.T) {
 		}
 	}
 }
+
+func TestLinks(t *testing.T) {
+	m := Message{Subject: "s", Paras: []string{"see [the event](/events/website/) & [phone <alerts>](https://x.org/a?b=1&c=2)\nnot [a link](javascript:alert(1)) or [this](ftp://x)"}}
+	h, err := m.HTML()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		`see <a href="https://evilclub.org/events/website/" style="color:#f5a885;text-decoration:underline;">the event</a> &amp; `,
+		`<a href="https://x.org/a?b=1&amp;c=2" style="color:#f5a885;text-decoration:underline;">phone &lt;alerts&gt;</a><br>`,
+		`not [a link](javascript:alert(1)) or [this](ftp://x)`,
+	} {
+		if !strings.Contains(h, want) {
+			t.Errorf("html lacks %q", want)
+		}
+	}
+	if strings.Contains(h, `href="javascript`) {
+		t.Error("javascript link rendered")
+	}
+	txt := m.Text()
+	want := "see the event (https://evilclub.org/events/website/) & phone <alerts> (https://x.org/a?b=1&c=2)\nnot [a link](javascript:alert(1)) or [this](ftp://x)\n\n"
+	if !strings.Contains(txt, want) {
+		t.Errorf("text lacks %q:\n%s", want, txt)
+	}
+}
