@@ -17,6 +17,8 @@ go run ./cmd/kitdocs
 
 Then open http://localhost:8080. The docs show every component with a live demo and the code that draws it, and they're built with the kit itself.
 
+They're online at [evilclub.org/tools/kit](https://evilclub.org/tools/kit/), from this repo's `Dockerfile`.
+
 ## Use it
 
 ```bash

@@ -49,7 +49,7 @@ type Config struct {
 	Login string // login page; default "/login" (the current page is added as ?next=)
 	Me    string // the account page the handle links to; default "/me"
 	Admin string // where the admin chip next to an admin's handle links; default "/admin"
-	Nav   []Link // right side of the top bar; default events and members
+	Nav   []Link // right side of the top bar; default events, members and tools
 
 	// Kit is where the kit's own files are served; default <Base>/_kit. Apps that share the
 	// root need one each, so their kit versions never mix: auth, next to site, uses /_kit/auth.
@@ -142,7 +142,7 @@ func New(cfg Config, fsys fs.FS, glob string) (*Site, error) {
 		cfg.Description = "a club for people who love to create, compete and connect. evil, as in kind."
 	}
 	if cfg.Nav == nil {
-		cfg.Nav = []Link{{Text: "events", Href: "/events"}, {Text: "members", Href: "/members"}}
+		cfg.Nav = []Link{{Text: "events", Href: "/events"}, {Text: "members", Href: "/members"}, {Text: "tools", Href: "/tools"}}
 	}
 
 	static, _ := fs.Sub(kitFS, "static")
