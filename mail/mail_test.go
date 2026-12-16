@@ -97,3 +97,13 @@ func TestLetterBlocks(t *testing.T) {
 		t.Error("text has a sign-off")
 	}
 }
+
+func TestBlocksForTheWeb(t *testing.T) {
+	m := Message{Paras: []string{"hi [there](/x)", "![a board](chess.jpg)", "[$ go](/events)"},
+		PicURL: func(n string) string { return "/diary/1/" + n }}
+	b := m.Blocks()
+	if len(b) != 3 || !strings.Contains(string(b[0]), `href="https://evilclub.org/x"`) ||
+		!strings.Contains(string(b[1]), `src="/diary/1/chess.jpg"`) || !strings.Contains(string(b[2]), "$</span> go") {
+		t.Fatalf("blocks = %q", b)
+	}
+}

@@ -36,7 +36,7 @@ import (
 )
 
 // Version is the kit version, shown by kitdocs. Bump it with every tag.
-const Version = "0.1.9"
+const Version = "0.1.10"
 
 //go:embed templates static
 var kitFS embed.FS
@@ -142,7 +142,7 @@ func New(cfg Config, fsys fs.FS, glob string) (*Site, error) {
 		cfg.Description = "a club for people who love to create, compete and connect. evil, as in kind."
 	}
 	if cfg.Nav == nil {
-		cfg.Nav = []Link{{Text: "events", Href: "/events"}, {Text: "members", Href: "/members"}, {Text: "tools", Href: "/tools"}}
+		cfg.Nav = []Link{{Text: "events", Href: "/events"}, {Text: "members", Href: "/members"}, {Text: "tools", Href: "/tools"}, {Text: "diary", Href: "/diary"}}
 	}
 
 	static, _ := fs.Sub(kitFS, "static")

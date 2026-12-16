@@ -118,6 +118,14 @@ func (m Message) blocks(paras []string) []template.HTML {
 	return out
 }
 
+// Blocks is the letter's body as HTML, without the email around it: paragraphs (links work),
+// pictures and buttons, in order, for showing a sent letter on a web page. Set PicURL so
+// pictures point somewhere a browser can load (not cid:).
+func (m Message) Blocks() []template.HTML {
+	m = m.defaults()
+	return m.blocks(append(append([]string{}, m.Paras...), m.After...))
+}
+
 // textBlock is one paragraph of the plain-text part.
 func textBlock(p, site string) string {
 	p = strings.TrimSpace(p)
