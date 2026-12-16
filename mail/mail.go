@@ -31,8 +31,14 @@ type Message struct {
 	Button    *Button  // one main action, like the magic link
 	After     []string // paragraphs after the button
 	Signoff   string   // default "the axolotl"
-	Footer    string   // small dim line: why they got this, how to stop it
+	NoSignoff bool     // the text signs itself (a letter): no sign-off line
+	Footer    string   // small dim line: why they got this, how to stop it; [text](link) works
 	SiteURL   string   // default "https://evilclub.org"
+
+	// A paragraph that is only ![alt](name) is a picture; only [$ text](link) is a button.
+	// PicURL says where a picture's name points: "cid:"+name (default) for a part of the
+	// email, or a web address for a preview.
+	PicURL func(name string) string
 }
 
 // Button is the message's one action. Text is the command, without the "$".
@@ -61,9 +67,70 @@ func (m Message) HTML() (string, error) {
 	var b bytes.Buffer
 	err := tmpl.Execute(&b, struct {
 		Message
-		Logo, Host string
-	}{m, ui.LogoText(), strings.TrimPrefix(strings.TrimPrefix(m.SiteURL, "https://"), "http://")})
+		Logo, Host    string
+		Before, Later []template.HTML
+		FooterHTML    template.HTML
+	}{m, ui.LogoText(), strings.TrimPrefix(strings.TrimPrefix(m.SiteURL, "https://"), "http://"),
+		m.blocks(m.Paras), m.blocks(m.After), htmlLinks(m.Footer, m.SiteURL)})
 	return b.String(), err
+}
+
+var (
+	picLine = regexp.MustCompile(`^!\[([^\]\n]*)\]\(([^\s()]+)\)$`)
+	cmdLine = regexp.MustCompile(`^\[\$ ([^\]\n]+)\]\(((?:https?://|/)[^\s()]*)\)$`)
+)
+
+// blocks draws paragraphs: pictures, buttons, and text with its links and line breaks.
+func (m Message) blocks(paras []string) []template.HTML {
+	out := []template.HTML{}
+	for _, p := range paras {
+		p = strings.TrimSpace(p)
+		var b bytes.Buffer
+		switch {
+		case p == "":
+			continue
+		case picLine.MatchString(p):
+			g := picLine.FindStringSubmatch(p)
+			src := "cid:" + g[2]
+			if m.PicURL != nil {
+				src = m.PicURL(g[2])
+			}
+			if !strings.HasPrefix(src, "cid:") && !strings.HasPrefix(src, "https://") && !strings.HasPrefix(src, "http://") && !strings.HasPrefix(src, "/") {
+				src = "#"
+			}
+			// cid: (a part of this email) is safe, but html/template doesn't know the scheme
+			partTmpl.ExecuteTemplate(&b, "pic", map[string]any{"Src": template.URL(src), "Alt": g[1]})
+		case cmdLine.MatchString(p):
+			g := cmdLine.FindStringSubmatch(p)
+			partTmpl.ExecuteTemplate(&b, "button", Button{Text: g[1], URL: absURL(g[2], m.SiteURL)})
+		default:
+			b.WriteString(`<p style="margin:0 0 20px;">`)
+			for i, l := range strings.Split(p, "\n") {
+				if i > 0 {
+					b.WriteString("<br>")
+				}
+				b.WriteString(string(htmlLinks(l, m.SiteURL)))
+			}
+			b.WriteString("</p>\n")
+		}
+		out = append(out, template.HTML(b.String()))
+	}
+	return out
+}
+
+// textBlock is one paragraph of the plain-text part.
+func textBlock(p, site string) string {
+	p = strings.TrimSpace(p)
+	if g := picLine.FindStringSubmatch(p); g != nil {
+		if g[1] == "" {
+			return "[picture]"
+		}
+		return "[picture: " + g[1] + "]"
+	}
+	if g := cmdLine.FindStringSubmatch(p); g != nil {
+		return "$ " + g[1] + "\n" + absURL(g[2], site)
+	}
+	return textLinks(p, site)
 }
 
 // Text renders the plain-text version: the same words, the link written out.
@@ -71,17 +138,24 @@ func (m Message) Text() string {
 	m = m.defaults()
 	var b strings.Builder
 	for _, p := range m.Paras {
-		b.WriteString(textLinks(p, m.SiteURL) + "\n\n")
+		if strings.TrimSpace(p) != "" {
+			b.WriteString(textBlock(p, m.SiteURL) + "\n\n")
+		}
 	}
 	if m.Button != nil {
 		b.WriteString("$ " + m.Button.Text + "\n" + m.Button.URL + "\n\n")
 	}
 	for _, p := range m.After {
-		b.WriteString(textLinks(p, m.SiteURL) + "\n\n")
+		if strings.TrimSpace(p) != "" {
+			b.WriteString(textBlock(p, m.SiteURL) + "\n\n")
+		}
 	}
-	b.WriteString(m.Signoff + "\nevil club · " + m.SiteURL + "/\n")
+	if !m.NoSignoff {
+		b.WriteString(m.Signoff + "\n")
+	}
+	b.WriteString("evil club · " + m.SiteURL + "/\n")
 	if m.Footer != "" {
-		b.WriteString("\n" + m.Footer + "\n")
+		b.WriteString("\n" + textLinks(m.Footer, m.SiteURL) + "\n")
 	}
 	return b.String()
 }
@@ -120,10 +194,23 @@ func htmlLinks(line, site string) template.HTML {
 
 const font = `ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono','Courier New',monospace`
 
-var tmpl = template.Must(template.New("mail").Funcs(template.FuncMap{
-	"lines": func(s string) []string { return strings.Split(s, "\n") },
-	"links": htmlLinks,
-	"font":  func() template.CSS { return template.CSS("font-family:" + font) },
+// parts are shared by the page and by blocks: the button, and a picture.
+const parts = `{{define "button"}}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:32px auto 14px;">
+<tr><td align="center" style="background:#f5a885;border-radius:6px;">
+<a href="{{.URL}}" style="display:inline-block;padding:13px 28px;{{font}};font-size:15px;color:#292b47;text-decoration:none;"><span style="color:#b37385;">$</span> {{.Text}}</a>
+</td></tr>
+</table>
+<p style="margin:0 0 32px;font-size:12px;line-height:1.6;color:#9d9ab6;text-align:center;word-break:break-all;">or open {{.URL}}</p>
+{{end}}{{define "pic"}}<p style="margin:0 0 20px;"><img src="{{.Src}}" alt="{{.Alt}}" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:6px;"></p>
+{{end}}`
+
+var partTmpl = template.Must(template.New("parts").Funcs(template.FuncMap{
+	"font": func() template.CSS { return template.CSS("font-family:" + font) },
+}).Parse(parts))
+
+var tmpl = template.Must(template.Must(template.New("mail").Funcs(template.FuncMap{
+	"font": func() template.CSS { return template.CSS("font-family:" + font) },
 }).Parse(`<!doctype html>
 <html lang="en">
 <head>
@@ -144,20 +231,11 @@ var tmpl = template.Must(template.New("mail").Funcs(template.FuncMap{
 </td></tr>
 
 <tr><td style="{{font}};font-size:15px;line-height:1.7;color:#eceae3;padding:0 8px;">
-{{range .Paras}}<p style="margin:0 0 20px;">{{range $i, $l := lines .}}{{if $i}}<br>{{end}}{{links $l $.SiteURL}}{{end}}</p>
-{{end}}
-{{with .Button}}
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:32px auto 14px;">
-<tr><td align="center" style="background:#f5a885;border-radius:6px;">
-<a href="{{.URL}}" style="display:inline-block;padding:13px 28px;{{font}};font-size:15px;color:#292b47;text-decoration:none;"><span style="color:#b37385;">$</span> {{.Text}}</a>
-</td></tr>
-</table>
-<p style="margin:0 0 32px;font-size:12px;line-height:1.6;color:#9d9ab6;text-align:center;word-break:break-all;">or open {{.URL}}</p>
-{{end}}
-{{range .After}}<p style="margin:0 0 20px;">{{range $i, $l := lines .}}{{if $i}}<br>{{end}}{{links $l $.SiteURL}}{{end}}</p>
-{{end}}
-<p style="margin:36px 0 0;padding-top:24px;border-top:1px solid #3f4168;">{{.Signoff}}<br><a href="{{.SiteURL}}/" style="color:#9d9ab6;text-decoration:none;">evil club · {{.Host}}</a></p>
-{{with .Footer}}<p style="margin:24px 0 0;font-size:12px;line-height:1.6;color:#9d9ab6;">{{.}}</p>{{end}}
+{{range .Before}}{{.}}{{end}}
+{{with .Button}}{{template "button" .}}{{end}}
+{{range .Later}}{{.}}{{end}}
+<p style="margin:36px 0 0;padding-top:24px;border-top:1px solid #3f4168;">{{if not .NoSignoff}}{{.Signoff}}<br>{{end}}<a href="{{.SiteURL}}/" style="color:#9d9ab6;text-decoration:none;">evil club · {{.Host}}</a></p>
+{{with .Footer}}<p style="margin:24px 0 0;font-size:12px;line-height:1.6;color:#9d9ab6;">{{$.FooterHTML}}</p>{{end}}
 </td></tr>
 
 </table>
@@ -165,4 +243,4 @@ var tmpl = template.Must(template.New("mail").Funcs(template.FuncMap{
 </table>
 </body>
 </html>
-`))
+`)).Parse(parts))

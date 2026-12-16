@@ -36,7 +36,7 @@ import (
 )
 
 // Version is the kit version, shown by kitdocs. Bump it with every tag.
-const Version = "0.1.8"
+const Version = "0.1.9"
 
 //go:embed templates static
 var kitFS embed.FS

@@ -61,3 +61,39 @@ func TestLinks(t *testing.T) {
 		t.Errorf("text lacks %q:\n%s", want, txt)
 	}
 }
+
+// A letter: pictures and a button between paragraphs, no sign-off, a link in the footer.
+func TestLetterBlocks(t *testing.T) {
+	m := Message{Subject: "s", NoSignoff: true,
+		Paras:  []string{"hi\nthere", "[$ open evilclub.org](https://evilclub.org/)", "![the stickers](stickers.jpg)", "", "end <b>"},
+		Footer: "why you got this. [stop these letters](/me/stop-letters?t=x&y=1)"}
+	h, err := m.HTML()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"hi<br>there", `</span> open evilclub.org</a>`, "or open https://evilclub.org/",
+		`<img src="cid:stickers.jpg" alt="the stickers"`, "end &lt;b&gt;",
+		`<a href="https://evilclub.org/me/stop-letters?t=x&amp;y=1"`,
+	} {
+		if !strings.Contains(h, want) {
+			t.Errorf("html lacks %q", want)
+		}
+	}
+	if strings.Contains(h, "the axolotl") || strings.Contains(h, "ZgotmplZ") {
+		t.Error("html has a sign-off or a filtered value")
+	}
+	m.PicURL = func(n string) string { return "/admin/letters/1/pics/" + n }
+	if h, _ := m.HTML(); !strings.Contains(h, `src="/admin/letters/1/pics/stickers.jpg"`) {
+		t.Error("PicURL not used")
+	}
+	txt := m.Text()
+	for _, want := range []string{"hi\nthere\n\n$ open evilclub.org\nhttps://evilclub.org/\n\n[picture: the stickers]\n\nend <b>\n\nevil club", "stop these letters (https://evilclub.org/me/stop-letters?t=x&y=1)"} {
+		if !strings.Contains(txt, want) {
+			t.Errorf("text lacks %q:\n%s", want, txt)
+		}
+	}
+	if strings.Contains(txt, "the axolotl") {
+		t.Error("text has a sign-off")
+	}
+}
